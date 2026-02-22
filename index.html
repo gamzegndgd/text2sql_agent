@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueryMind — SQL'i Unutun</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #080B0F;
+  --surface:   #0E1318;
+  --surface2:  #141B22;
+  --border:    #1E2A35;
+  --border2:   #263240;
+  --gold:      #C9A84C;
+  --gold-lt:   #E8C97A;
+  --gold-dim:  rgba(201,168,76,0.12);
+  --gold-glow: rgba(201,168,76,0.06);
+  --text:      #E8EDF2;
+  --text-mid:  #8A9BB0;
+  --text-dim:  #445566;
+  --green:     #2ECC8A;
+  --red:       #E05555;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── GRID OVERLAY ─────────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none; z-index: 0;
+}
+
+/* ── NAV ──────────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 64px; height: 64px;
+  background: rgba(8,11,15,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px; color: var(--text);
+  display: flex; align-items: center; gap: 10px;
+}
+
+.nav-logo .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.8); }
+}
+
+.nav-links {
+  display: flex; align-items: center; gap: 36px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 13px; font-weight: 400; color: var(--text-mid);
+  text-decoration: none; letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; font-weight: 500;
+  padding: 8px 20px; border-radius: 4px;
+  background: var(--gold); color: #080B0F;
+  border: none; cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.nav-cta:hover { background: var(--gold-lt); transform: translateY(-1px); }
+
+/* ── HERO ─────────────────────────────────────────────────── */
+#hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 100px 64px 80px;
+  text-align: center;
+}
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold);
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 32px;
+  opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+}
+
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: '';
+  display: block; width: 40px; height: 1px;
+  background: var(--gold); opacity: 0.4;
+}
+
+h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(52px, 7vw, 96px);
+  line-height: 1.0; letter-spacing: -2px;
+  margin-bottom: 28px;
+  opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+}
+
+h1 em {
+  font-style: italic; color: var(--gold);
+  position: relative;
+}
+
+h1 em::after {
+  content: '';
+  position: absolute; bottom: 4px; left: 0; right: 0;
+  height: 2px; background: var(--gold); opacity: 0.4;
+}
+
+.hero-sub {
+  font-size: 17px; font-weight: 300; line-height: 1.7;
+  color: var(--text-mid); max-width: 560px; margin: 0 auto 48px;
+  opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+}
+
+/* Terminal demo widget */
+.terminal-widget {
+  width: 100%; max-width: 680px; margin: 0 auto 60px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px; overflow: hidden;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.05);
+  opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
+}
+
+.term-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+
+.term-dot { width: 10px; height: 10px; border-radius: 50%; }
+.td-r { background: #E05555; } .td-y { background: #E0A535; } .td-g { background: #2ECC8A; }
+
+.term-title {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--text-dim); margin-left: 8px; letter-spacing: 1px;
+}
+
+.term-body { padding: 24px; text-align: left; }
+
+.term-line {
+  font-family: 'DM Mono', monospace; font-size: 13px;
+  line-height: 2; display: flex; gap: 12px;
+}
+
+.term-prompt { color: var(--gold); }
+.term-input  { color: var(--text); }
+.term-output { color: var(--green); padding-left: 24px; }
+.term-comment { color: var(--text-dim); }
+
+.cursor {
+  display: inline-block; width: 8px; height: 14px;
+  background: var(--gold); vertical-align: middle;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Stats bar */
+.stats-bar {
+  display: flex; align-items: center; justify-content: center; gap: 48px;
+  padding: 24px 0; border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+  opacity: 0; animation: fadeUp 0.8s 1s forwards;
+}
+
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px; color: var(--text);
+  display: block;
+}
+.stat-num span { color: var(--gold); }
+.stat-label {
+  font-size: 12px; color: var(--text-dim); letter-spacing: 1px;
+  text-transform: uppercase; font-weight: 400;
+}
+
+.stat-divider { width: 1px; height: 40px; background: var(--border); }
+
+/* ── SECTION SHARED ───────────────────────────────────────── */
+section { position: relative; z-index: 1; }
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.1; letter-spacing: -1px;
+  margin-bottom: 16px;
+}
+
+.section-sub {
+  font-size: 16px; font-weight: 300; color: var(--text-mid);
+  line-height: 1.7; max-width: 500px;
+}
+
+/* ── HOW IT WORKS ─────────────────────────────────────────── */
+#how {
+  padding: 120px 64px;
+  max-width: 1200px; margin: 0 auto;
+}
+
+.how-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center; margin-top: 72px;
+}
+
+.steps { display: flex; flex-direction: column; gap: 0; }
+
+.step {
+  display: flex; gap: 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: default;
+  transition: all 0.2s;
+}
+
+.step:last-child { border-bottom: none; }
+
+.step:hover .step-num { color: var(--gold); border-color: var(--gold); }
+.step:hover .step-title { color: var(--gold-lt); }
+
+.step-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; color: var(--text-dim);
+  border: 1px solid var(--border);
+  width: 36px; height: 36px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.2s;
+  letter-spacing: 1px;
+}
+
+.step-content {}
+.step-title {
+  font-size: 16px; font-weight: 500; margin-bottom: 6px;
+  transition: color 0.2s;
+}
+.step-desc { font-size: 14px; color: var(--text-mid); line-height: 1.6; }
+
+/* Right: code preview */
+.code-preview {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+}
+
+.code-tabs {
+  display: flex; border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+.code-tab {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  padding: 10px 20px; color: var(--text-dim);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.2s; letter-spacing: 0.5px;
+}
+
+.code-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.code-panel { display: none; padding: 24px; }
+.code-panel.active { display: block; }
+
+.code-line {
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  line-height: 2; white-space: pre;
+}
+
+.kw  { color: #7CACF8; }
+.str { color: #A8D5A2; }
+.fn  { color: var(--gold-lt); }
+.cm  { color: var(--text-dim); }
+.hl  { background: rgba(201,168,76,0.08); display: block; border-left: 2px solid var(--gold); padding-left: 8px; margin-left: -8px; }
+
+/* ── FEATURES ─────────────────────────────────────────────── */
+#features {
+  padding: 120px 64px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.features-inner { max-width: 1200px; margin: 0 auto; }
+
+.feat-header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 72px;
+}
+
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+
+.feat-card {
+  background: var(--surface);
+  padding: 36px 32px;
+  transition: background 0.3s;
+}
+
+.feat-card:hover { background: var(--surface2); }
+
+.feat-icon {
+  width: 44px; height: 44px; margin-bottom: 20px;
+  background: var(--gold-dim);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.feat-title {
+  font-size: 16px; font-weight: 500; margin-bottom: 10px;
+}
+
+.feat-desc {
+  font-size: 14px; color: var(--text-mid); line-height: 1.7;
+}
+
+/* ── WAITLIST ─────────────────────────────────────────────── */
+#waitlist {
+  padding: 120px 64px;
+  max-width: 1200px; margin: 0 auto;
+}
+
+.waitlist-inner {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 100px; align-items: start;
+}
+
+.waitlist-left {}
+
+.trust-items {
+  margin-top: 40px; display: flex; flex-direction: column; gap: 16px;
+}
+
+.trust-item {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 14px; color: var(--text-mid);
+}
+
+.trust-item::before {
+  content: '';
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--gold-dim);
+  border: 1px solid rgba(201,168,76,0.3);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4L3.5 6.5L9 1' stroke='%23C9A84C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center;
+}
+
+/* Form */
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px; padding: 40px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+}
+
+.form-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 24px; margin-bottom: 6px;
+}
+
+.form-sub {
+  font-size: 14px; color: var(--text-mid); margin-bottom: 32px;
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+input, select, textarea {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 11px 14px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  -webkit-appearance: none; appearance: none;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23445566' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  padding-right: 40px; cursor: pointer;
+}
+
+input::placeholder, textarea::placeholder { color: var(--text-dim); }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.08);
+}
+
+.db-checkboxes {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+
+.db-chip {
+  display: flex; align-items: center; justify-content: center;
+  padding: 9px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 4px; cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  color: var(--text-mid); background: var(--bg);
+  transition: all 0.15s; user-select: none;
+  text-align: center;
+}
+
+.db-chip input { display: none; }
+.db-chip:hover { border-color: var(--gold); color: var(--gold-lt); }
+.db-chip.checked {
+  border-color: var(--gold);
+  background: var(--gold-dim);
+  color: var(--gold-lt);
+}
+
+.submit-btn {
+  width: 100%; padding: 14px;
+  background: var(--gold); color: #080B0F;
+  border: none; border-radius: 4px;
+  font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500;
+  letter-spacing: 1px; text-transform: uppercase;
+  cursor: pointer; margin-top: 8px;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+
+.submit-btn:hover {
+  background: var(--gold-lt); transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(201,168,76,0.25);
+}
+
+.submit-btn:active { transform: translateY(0); }
+
+.submit-btn.loading { opacity: 0.7; cursor: not-allowed; }
+
+/* Success state */
+.success-state {
+  display: none; text-align: center; padding: 40px 20px;
+}
+
+.success-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(46,204,138,0.1); border: 1px solid rgba(46,204,138,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin: 0 auto 20px;
+}
+
+.success-title {
+  font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 8px;
+}
+
+.success-sub { font-size: 14px; color: var(--text-mid); line-height: 1.6; }
+
+/* Position count */
+.position-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  color: var(--text-dim); margin-top: 16px;
+}
+
+.position-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); animation: pulse 2s infinite;
+}
+
+/* ── FOOTER ───────────────────────────────────────────────── */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 32px 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.footer-logo {
+  font-family: 'DM Serif Display', serif; font-size: 16px; color: var(--text-dim);
+}
+
+.footer-copy {
+  font-size: 12px; color: var(--text-dim);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── ANIMATIONS ───────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ───────────────────────────────────────────── */
+@media (max-width: 960px) {
+  nav { padding: 0 24px; }
+  .nav-links { display: none; }
+  #hero { padding: 100px 24px 60px; }
+  #how, #features, #waitlist { padding: 80px 24px; }
+  .how-grid, .waitlist-inner { grid-template-columns: 1fr; gap: 48px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .feat-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .stats-bar { gap: 24px; flex-wrap: wrap; }
+  .stat-divider { display: none; }
+  .form-row { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="dot"></div>
+    QueryMind
+  </div>
+  <ul class="nav-links">
+    <li><a href="#how">Nasıl Çalışır</a></li>
+    <li><a href="#features">Özellikler</a></li>
+    <li><a href="#waitlist">Fiyatlandırma</a></li>
+  </ul>
+  <a href="#waitlist" class="nav-cta">Erken Erişim →</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow">Text-to-SQL · Enterprise Grade · Türkçe Destekli</div>
+
+  <h1>
+    Veritabanınıza<br>
+    <em>Türkçe sorun,</em><br>
+    SQL alın.
+  </h1>
+
+  <p class="hero-sub">
+    Veri ekibinizi beklemeden kendi sorularınızı yanıtlayın.
+    QueryMind, doğal dil sorularınızı optimize edilmiş SQL sorgularına anında çevirir.
+  </p>
+
+  <!-- Terminal widget -->
+  <div class="terminal-widget">
+    <div class="term-bar">
+      <div class="term-dot td-r"></div>
+      <div class="term-dot td-y"></div>
+      <div class="term-dot td-g"></div>
+      <span class="term-title">querymind — demo</span>
+    </div>
+    <div class="term-body">
+      <div class="term-line">
+        <span class="term-prompt">›</span>
+        <span class="term-input" id="typingText"></span><span class="cursor" id="cursor"></span>
+      </div>
+      <div class="term-line" id="outputLine" style="display:none">
+        <span class="term-output" id="outputText"></span>
+      </div>
+      <div class="term-line" id="sqlLine" style="display:none">
+        <span class="term-output" id="sqlText"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar" style="width:100%;max-width:680px;">
+    <div class="stat">
+      <span class="stat-num">3<span>x</span></span>
+      <span class="stat-label">Daha Hızlı Analiz</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num">98<span>%</span></span>
+      <span class="stat-label">SQL Doğruluğu</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num">12<span>+</span></span>
+      <span class="stat-label">DB Desteği</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num">&lt;2<span>sn</span></span>
+      <span class="stat-label">Yanıt Süresi</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="reveal">
+      <div class="section-label">Nasıl Çalışır</div>
+      <h2 class="section-title">Dört adımda<br>veri analizine başlayın.</h2>
+    </div>
+
+    <div class="how-grid">
+      <div class="steps reveal">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <div class="step-title">Veritabanınızı bağlayın</div>
+            <div class="step-desc">PostgreSQL, MySQL, BigQuery veya Snowflake'inizi tek bir API anahtarıyla entegre edin. Şemanız otomatik okunur.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <div class="step-title">Türkçe sorunuzu yazın</div>
+            <div class="step-desc">"Geçen ay en çok sipariş veren 10 müşteri kimler?" gibi doğal dil sorular yazın.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <div class="step-title">SQL otomatik üretilir</div>
+            <div class="step-desc">Semantik anlama motoru sorunuzu analiz eder, şemanıza göre optimize edilmiş SQL oluşturur.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <div class="step-title">Sonucu inceleyin veya çalıştırın</div>
+            <div class="step-desc">SQL'i onaylayın, direkt çalıştırın veya BI aracınıza export edin. Tam kontrol sizde.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-preview reveal">
+        <div class="code-tabs">
+          <div class="code-tab active" onclick="switchTab(this,'t1')">Türkçe Giriş</div>
+          <div class="code-tab" onclick="switchTab(this,'t2')">Üretilen SQL</div>
+          <div class="code-tab" onclick="switchTab(this,'t3')">API Yanıtı</div>
+        </div>
+
+        <div class="code-panel active" id="t1">
+          <div class="code-line"><span class="cm">// Kullanıcı sorusu</span></div>
+          <div class="code-line">&nbsp;</div>
+          <div class="code-line"><span class="kw">const</span> soru = <span class="str">"Son 30 günde en çok</span></div>
+          <div class="code-line"><span class="str">  sipariş veren 10 müşteri</span></div>
+          <div class="code-line"><span class="str">  ve toplam tutarları?"</span></div>
+          <div class="code-line">&nbsp;</div>
+          <div class="code-line"><span class="kw">const</span> sonuc = <span class="kw">await</span> <span class="fn">querymind</span>({</div>
+          <div class="code-line">  query: soru,</div>
+          <div class="code-line">  db: <span class="str">"production"</span>,</div>
+          <div class="code-line">  dialect: <span class="str">"postgresql"</span></div>
+          <div class="code-line">});</div>
+        </div>
+
+        <div class="code-panel" id="t2">
+          <div class="code-line"><span class="cm">-- Otomatik üretilen SQL</span></div>
+          <div class="code-line">&nbsp;</div>
+          <div class="code-line hl"><span class="kw">SELECT</span></div>
+          <div class="code-line hl">  c.name <span class="kw">AS</span> musteri,</div>
+          <div class="code-line hl">  <span class="fn">COUNT</span>(o.id) <span class="kw">AS</span> siparis_sayisi,</div>
+          <div class="code-line hl">  <span class="fn">SUM</span>(o.total) <span class="kw">AS</span> toplam_tutar</div>
+          <div class="code-line"><span class="kw">FROM</span> orders o</div>
+          <div class="code-line"><span class="kw">JOIN</span> customers c <span class="kw">ON</span> c.id = o.customer_id</div>
+          <div class="code-line"><span class="kw">WHERE</span> o.created_at >= <span class="fn">NOW</span>() - <span class="str">'30 days'</span></div>
+          <div class="code-line"><span class="kw">GROUP BY</span> c.name</div>
+          <div class="code-line"><span class="kw">ORDER BY</span> toplam_tutar <span class="kw">DESC</span></div>
+          <div class="code-line"><span class="kw">LIMIT</span> 10;</div>
+        </div>
+
+        <div class="code-panel" id="t3">
+          <div class="code-line"><span class="cm">// API response</span></div>
+          <div class="code-line">&nbsp;</div>
+          <div class="code-line">{</div>
+          <div class="code-line">  <span class="str">"sql"</span>: <span class="str">"SELECT c.name..."</span>,</div>
+          <div class="code-line">  <span class="str">"confidence"</span>: <span class="fn">0.98</span>,</div>
+          <div class="code-line">  <span class="str">"dialect"</span>: <span class="str">"postgresql"</span>,</div>
+          <div class="code-line">  <span class="str">"tables_used"</span>: [</div>
+          <div class="code-line">    <span class="str">"orders"</span>, <span class="str">"customers"</span></div>
+          <div class="code-line">  ],</div>
+          <div class="code-line">  <span class="str">"latency_ms"</span>: <span class="fn">1240</span></div>
+          <div class="code-line">}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-inner">
+    <div class="feat-header reveal">
+      <div>
+        <div class="section-label">Özellikler</div>
+        <h2 class="section-title">Her şey hazır,<br>entegrasyona başlayın.</h2>
+      </div>
+      <p class="section-sub">Kurumsal güvenlik standartlarını karşılar. SOC 2 uyumlu. Veriniz asla model eğitiminde kullanılmaz.</p>
+    </div>
+
+    <div class="features-grid reveal">
+      <div class="feat-card">
+        <div class="feat-icon">🧠</div>
+        <div class="feat-title">Semantik Anlama</div>
+        <div class="feat-desc">Şemanızı öğrenir, domain terminolojinizi anlar. "Ciro" dediğinizde doğru kolonu bulur.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔌</div>
+        <div class="feat-title">12+ Veritabanı</div>
+        <div class="feat-desc">PostgreSQL, MySQL, BigQuery, Snowflake, Redshift, MSSQL ve daha fazlası. Tek API.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🛡️</div>
+        <div class="feat-title">Kurumsal Güvenlik</div>
+        <div class="feat-desc">Read-only erişim. Sorgu limitleri. Audit log. SSO desteği. GDPR & SOC 2 uyumlu.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Sorgu Optimizasyonu</div>
+        <div class="feat-desc">Üretilen SQL otomatik optimize edilir. Index önerileri, N+1 tespiti dahildir.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔁</div>
+        <div class="feat-title">Feedback Loop</div>
+        <div class="feat-desc">Yanlış çevirileri düzeltin, sistem öğrenir. Zamanla şirketinize özel model oluşur.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">BI Entegrasyonu</div>
+        <div class="feat-desc">Tableau, Metabase, Grafana ve Looker'a direkt SQL aktar. Sıfır ek entegrasyon.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section id="waitlist">
+  <div class="waitlist-inner">
+    <div class="waitlist-left reveal">
+      <div class="section-label">Erken Erişim</div>
+      <h2 class="section-title">Veri ekibinizin<br>verimliliğini<br><em style="font-style:italic;color:var(--gold)">3 katına çıkarın.</em></h2>
+      <p class="section-sub" style="margin-top:20px;">
+        Sınırlı sayıda erken erişim kontenjanı mevcut.
+        İlk 200 şirkete özel kurumsal fiyatlandırma ve öncelikli onboarding sunuyoruz.
+      </p>
+
+      <div class="trust-items">
+        <div class="trust-item">Kredi kartı gerekmez, hemen aktif olur</div>
+        <div class="trust-item">30 gün ücretsiz kurumsal trial</div>
+        <div class="trust-item">Dedicated onboarding desteği</div>
+        <div class="trust-item">SLA garantili (%99.9 uptime)</div>
+        <div class="trust-item">Verileriniz model eğitiminde kullanılmaz</div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="form-card">
+        <div id="formState">
+          <div class="form-title">Erken Erişim Formu</div>
+          <p class="form-sub">Başvurunuz 24 saat içinde değerlendirilir.</p>
+
+          <form id="waitlistForm" onsubmit="handleSubmit(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fname">Ad</label>
+                <input type="text" id="fname" placeholder="Ahmet" required>
+              </div>
+              <div class="form-group">
+                <label for="lname">Soyad</label>
+                <input type="text" id="lname" placeholder="Yılmaz" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Kurumsal E-posta</label>
+              <input type="email" id="email" placeholder="ahmet@sirket.com" required>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="company">Şirket</label>
+                <input type="text" id="company" placeholder="Şirket Adı" required>
+              </div>
+              <div class="form-group">
+                <label for="role">Rol</label>
+                <select id="role" required>
+                  <option value="" disabled selected>Seçin</option>
+                  <option>Data Engineer</option>
+                  <option>Data Analyst</option>
+                  <option>Backend Developer</option>
+                  <option>CTO / Teknik Kurucu</option>
+                  <option>Ürün Yöneticisi</option>
+                  <option>Diğer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Kullandığınız Veritabanı(ları)</label>
+              <div class="db-checkboxes">
+                <label class="db-chip" onclick="toggleChip(this)">
+                  <input type="checkbox" name="db" value="PostgreSQL">PostgreSQL
+                </label>
+                <label class="db-chip" onclick="toggleChip(this)">
+                  <input type="checkbox" name="db" value="MySQL">MySQL
+                </label>
+                <label class="db-chip" onclick="toggleChip(this)">
+                  <input type="checkbox" name="db" value="BigQuery">BigQuery
+                </label>
+                <label class="db-chip" onclick="toggleChip(this)">
+                  <input type="checkbox" name="db" value="Snowflake">Snowflake
+                </label>
+                <label class="db-chip" onclick="toggleChip(this)">
+                  <input type="checkbox" name="db" value="MSSQL">MSSQL
+                </label>
+                <label class="db-chip" onclick="toggleChip(this)">
+                  <input type="checkbox" name="db" value="Diğer">Diğer
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="usecase">Kullanım Amacı</label>
+              <select id="usecase">
+                <option value="" disabled selected>Seçin</option>
+                <option>İç raporlama ve analitik</option>
+                <option>Müşteri veri sorguları</option>
+                <option>BI araç entegrasyonu</option>
+                <option>Geliştirici verimliliği</option>
+                <option>Veri demokratizasyonu</option>
+              </select>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+              <span id="btnText">Erken Erişim Başvurusu Yap</span>
+            </button>
+          </form>
+
+          <div class="position-badge">
+            <div class="position-dot"></div>
+            <span id="positionText">147 şirket bekleme listesinde</span>
+          </div>
+        </div>
+
+        <div class="success-state" id="successState">
+          <div class="success-icon">✓</div>
+          <div class="success-title">Başvurunuz alındı!</div>
+          <p class="success-sub">
+            24 saat içinde kurumsal e-postanıza detayları göndereceğiz.
+            Erken erişim kontenjanı dolmadan sizi aktif edeceğiz.
+          </p>
+          <div class="position-badge" style="justify-content:center;margin-top:24px;">
+            <div class="position-dot"></div>
+            <span>148. sıraya eklendiniz</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">QueryMind</div>
+  <div class="footer-copy">© 2025 QueryMind. Tüm hakları saklıdır.</div>
+</footer>
+
+<script>
+// ── TYPING ANIMATION ──────────────────────────────────────────────────────
+const demos = [
+  {
+    input: "Son 30 günde en çok satan 5 ürün?",
+    output: "→ SELECT name, SUM(qty) FROM order_items ... LIMIT 5"
+  },
+  {
+    input: "Stok miktarı 10'dan az olan ürünler?",
+    output: "→ SELECT * FROM products WHERE stock < 10"
+  },
+  {
+    input: "Bu ay kayıt olan yeni müşteri sayısı?",
+    output: "→ SELECT COUNT(*) FROM customers WHERE ..."
+  }
+];
+
+let demoIdx = 0;
+let charIdx = 0;
+let isDeleting = false;
+let phase = 'typing'; // typing | pausing | deleting | showing
+
+const typingEl = document.getElementById('typingText');
+const outputLine = document.getElementById('outputLine');
+const outputText = document.getElementById('outputText');
+const cursor = document.getElementById('cursor');
+
+function runTyping() {
+  const demo = demos[demoIdx];
+  const text = demo.input;
+
+  if (phase === 'typing') {
+    typingEl.textContent = text.slice(0, charIdx + 1);
+    charIdx++;
+    if (charIdx >= text.length) {
+      phase = 'pausing';
+      setTimeout(runTyping, 900);
+      return;
+    }
+    setTimeout(runTyping, 55);
+  } else if (phase === 'pausing') {
+    outputLine.style.display = 'flex';
+    outputText.textContent = demo.output;
+    phase = 'deleting';
+    setTimeout(runTyping, 2000);
+  } else if (phase === 'deleting') {
+    typingEl.textContent = text.slice(0, charIdx - 1);
+    charIdx--;
+    if (charIdx <= 0) {
+      outputLine.style.display = 'none';
+      demoIdx = (demoIdx + 1) % demos.length;
+      charIdx = 0;
+      phase = 'typing';
+      setTimeout(runTyping, 400);
+      return;
+    }
+    setTimeout(runTyping, 28);
+  }
+}
+
+setTimeout(runTyping, 1500);
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────
+function switchTab(el, panelId) {
+  document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+// ── DB CHIP TOGGLE ────────────────────────────────────────────────────────
+function toggleChip(label) {
+  setTimeout(() => {
+    const cb = label.querySelector('input');
+    label.classList.toggle('checked', cb.checked);
+  }, 0);
+}
+
+// ── SCROLL REVEAL ─────────────────────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── FORM SUBMIT ───────────────────────────────────────────────────────────
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const btnText = document.getElementById('btnText');
+
+  btn.classList.add('loading');
+  btnText.textContent = 'Gönderiliyor...';
+
+  // Simulate API call
+  setTimeout(() => {
+    document.getElementById('formState').style.display = 'none';
+    document.getElementById('successState').style.display = 'block';
+  }, 1400);
+}
+
+// ── POSITION COUNTER ─────────────────────────────────────────────────────
+let count = 147;
+setInterval(() => {
+  const rand = Math.random();
+  if (rand < 0.3) {
+    count++;
+    document.getElementById('positionText').textContent = `${count} şirket bekleme listesinde`;
+  }
+}, 8000);
+</script>
+</body>
+</html>
